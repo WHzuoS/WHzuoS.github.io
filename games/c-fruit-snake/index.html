@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>C++ Fruit Snake (2024) — Sean Wei</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d11;
+      --term-bg: #11141a;
+      --chrome: #181c24;
+      --border: #272d3a;
+      --text: #e4e8f0;
+      --muted: #8b93a5;
+      --snake: #34d399;
+      --fruit: #f87171;
+      --wall: #636c7e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      padding: 0.85rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      user-select: none;
+    }
+    .terminal {
+      width: min(640px, 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--term-bg);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+    .term-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.6rem 0.95rem;
+      background: var(--chrome);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .term-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #353c4b;
+    }
+    .term-btn {
+      padding: 0.25rem 0.62rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--term-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.73rem;
+      cursor: pointer;
+    }
+    .term-btn:hover {
+      border-color: var(--text);
+    }
+    .term-screen {
+      padding: 1.1rem 1.25rem;
+      font-size: clamp(0.62rem, 1.9vw, 0.84rem);
+      line-height: 1.28;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .menu-view {
+      white-space: pre-wrap;
+      line-height: 1.55;
+      font-size: 0.84rem;
+    }
+    .prompt-row {
+      margin-top: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cmd-input {
+      padding: 0.38rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #0c0e13;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      width: 150px;
+    }
+    .play-btn {
+      padding: 0.4rem 0.85rem;
+      border: 0;
+      border-radius: 6px;
+      background: var(--snake);
+      color: #062117;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .status-msg {
+      margin-top: 0.6rem;
+      color: var(--fruit);
+      font-size: 0.8rem;
+    }
+    .c-wall { color: var(--wall); }
+    .c-snake { color: var(--snake); font-weight: 700; }
+    .c-fruit { color: var(--fruit); font-weight: 700; }
+    .c-stats { color: var(--text); }
+    .dpad {
+      display: none;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 42px);
+      gap: 6px;
+    }
+    .dpad button {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--term-bg);
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    @media (pointer: coarse) {
+      .dpad { display: grid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal">
+    <div class="term-bar">
+      <div class="term-dots">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span style="margin-left:0.35rem;">./c-fruit-snake — C++ OOP (2024)</span>
+      </div>
+      <div>
+        <button type="button" class="term-btn" id="quick-restart-btn">Restart</button>
+      </div>
+    </div>
+
+    <div class="term-screen" id="menu-screen">
+      <div class="menu-view">__________WELCOME TO C++ SNAKE GAME__________
+
+INSTRUCTIONS:
+1. Use the keys 'w', 'a', 's', 'd' to move the snake.
+2. Eat the fruit to grow the snake.
+3. Avoid hitting the walls or the snake's body.
+4. The game ends when the snake hits the wall or its own body.
+5. Your score is calculated based on how many fruits you eat.
+
+Enter 'play' (or press Enter) to start the game.
+Note: If you want to exit the game, press x.</div>
+      <form class="prompt-row" id="menu-form">
+        <span>&gt;</span>
+        <input id="cmd-input" class="cmd-input" type="text" value="play" aria-label="Type play to start" autocomplete="off" spellcheck="false">
+        <button type="submit" class="play-btn">Run</button>
+      </form>
+      <div id="menu-feedback" class="status-msg" hidden></div>
+    </div>
+
+    <div class="term-screen" id="board-screen" hidden aria-live="off"></div>
+  </div>
+
+  <div class="dpad" aria-label="Touch directional controls">
+    <span></span>
+    <button type="button" data-dir="U" aria-label="Up">▲</button>
+    <span></span>
+    <button type="button" data-dir="L" aria-label="Left">◀</button>
+    <button type="button" data-dir="D" aria-label="Down">▼</button>
+    <button type="button" data-dir="R" aria-label="Right">▶</button>
+  </div>
+
+  <script>
+    // Faithful browser port of Sean Wei's C-Fruit-Snake (Jan 2024)
+    // Uses continuous 100ms ticks matching usleep(100000) in gameManager.cpp
+    const WIDTH = 20;
+    const HEIGHT = 20;
+    const TICK_MS = 100;
+
+    const menuScreen = document.getElementById('menu-screen');
+    const boardScreen = document.getElementById('board-screen');
+    const menuForm = document.getElementById('menu-form');
+    const cmdInput = document.getElementById('cmd-input');
+    const menuFeedback = document.getElementById('menu-feedback');
+    const quickRestartBtn = document.getElementById('quick-restart-btn');
+
+    let state = 'menu'; // 'menu' | 'playing' | 'gameover'
+    let head = { x: 10, y: 10 };
+    let direction = 'R';
+    let dirQueue = [];
+    let tail = [];
+    let nTail = 0;
+    let fruit = { x: 5, y: 5 };
+    let score = 0;
+    let level = 1;
+    let tickTimer = 0;
+
+    function spawnFruit() {
+      let candidate;
+      do {
+        candidate = {
+          x: Math.floor(Math.random() * WIDTH),
+          y: Math.floor(Math.random() * HEIGHT),
+        };
+      } while (
+        (candidate.x === head.x && candidate.y === head.y) ||
+        tail.slice(0, nTail).some((t) => t.x === candidate.x && t.y === candidate.y)
+      );
+      fruit = candidate;
+    }
+
+    function startPlay() {
+      head = { x: 10, y: 10 };
+      direction = 'R';
+      dirQueue = [];
+      tail = [];
+      nTail = 0;
+      score = 0;
+      level = 1;
+      state = 'playing';
+      menuScreen.hidden = true;
+      boardScreen.hidden = false;
+      spawnFruit();
+      renderBoard();
+      window.clearInterval(tickTimer);
+      tickTimer = window.setInterval(stepGame, TICK_MS);
+    }
+
+    function queueDir(next) {
+      const current = dirQueue.length > 0 ? dirQueue[dirQueue.length - 1] : direction;
+      const opposite =
+        (current === 'L' && next === 'R') ||
+        (current === 'R' && next === 'L') ||
+        (current === 'U' && next === 'D') ||
+        (current === 'D' && next === 'U');
+      if (opposite && nTail > 0) return;
+      if (current === next) return;
+      if (dirQueue.length < 2) dirQueue.push(next);
+    }
+
+    function endGame() {
+      state = 'gameover';
+      window.clearInterval(tickTimer);
+      renderBoard();
+    }
+
+    function stepGame() {
+      if (state !== 'playing') return;
+      if (dirQueue.length > 0) {
+        direction = dirQueue.shift();
+      }
+
+      const prevHead = { x: head.x, y: head.y };
+
+      if (direction === 'L') head.x -= 1;
+      else if (direction === 'R') head.x += 1;
+      else if (direction === 'U') head.y -= 1;
+      else if (direction === 'D') head.y += 1;
+
+      if (head.x < 0 || head.x >= WIDTH || head.y < 0 || head.y >= HEIGHT) {
+        endGame();
+        return;
+      }
+
+      if (head.x === fruit.x && head.y === fruit.y) {
+        score += 10;
+        level += 1;
+        nTail += 1;
+        tail.unshift(prevHead);
+        spawnFruit();
+      } else {
+        tail.unshift(prevHead);
+        if (tail.length > nTail) {
+          tail.length = nTail;
+        }
+      }
+
+      for (let i = 0; i < nTail; i++) {
+        if (tail[i] && tail[i].x === head.x && tail[i].y === head.y) {
+          endGame();
+          return;
+        }
+      }
+
+      renderBoard();
+    }
+
+    function renderBoard() {
+      const borderLine = '<span class="c-wall">' + '##'.repeat(WIDTH + 1) + '</span>';
+      const rows = [borderLine];
+
+      for (let y = 0; y < HEIGHT; y++) {
+        let line = '<span class="c-wall">#</span>';
+        for (let x = 0; x < WIDTH; x++) {
+          if (x === head.x && y === head.y) {
+            line += '<span class="c-snake">● </span>';
+          } else if (x === fruit.x && y === fruit.y) {
+            line += '<span class="c-fruit">○ </span>';
+          } else {
+            let isTail = false;
+            for (let m = 0; m < nTail; m++) {
+              if (tail[m] && tail[m].x === x && tail[m].y === y) {
+                isTail = true;
+                break;
+              }
+            }
+            line += isTail ? '<span class="c-snake">● </span>' : '  ';
+          }
+        }
+        line += '<span class="c-wall"># </span>';
+        rows.push(line);
+      }
+
+      rows.push(borderLine);
+      rows.push(`<span class="c-stats">Score: ${score}</span>`);
+      rows.push(`<span class="c-stats">Level: ${level}</span>`);
+
+      if (state === 'gameover') {
+        rows.push('');
+        rows.push(`<span class="c-fruit">Game Over! Final score: ${score}</span>`);
+        rows.push('<span class="c-stats">Press Enter or R to play again.</span>');
+      }
+
+      boardScreen.innerHTML = rows.join('\n');
+    }
+
+    menuForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = cmdInput.value.trim().toLowerCase();
+      if (val === 'play' || val === '') {
+        menuFeedback.hidden = true;
+        startPlay();
+      } else {
+        menuFeedback.hidden = false;
+        menuFeedback.textContent = "Invalid choice. Enter 'play' to start the game.";
+      }
+    });
+
+    quickRestartBtn.addEventListener('click', startPlay);
+
+    window.addEventListener('keydown', (e) => {
+      if (state === 'menu') return;
+      const k = e.key.toLowerCase();
+
+      if (state === 'gameover' && (e.key === 'Enter' || k === 'r' || e.key === ' ')) {
+        e.preventDefault();
+        startPlay();
+        return;
+      }
+
+      if (k === 'w' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        queueDir('U');
+      } else if (k === 's' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        queueDir('D');
+      } else if (k === 'a' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        queueDir('L');
+      } else if (k === 'd' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        queueDir('R');
+      } else if (k === 'x') {
+        e.preventDefault();
+        endGame();
+      }
+    });
+
+    for (const btn of document.querySelectorAll('.dpad button')) {
+      btn.addEventListener('click', () => {
+        if (state === 'menu' || state === 'gameover') startPlay();
+        queueDir(btn.getAttribute('data-dir'));
+      });
+    }
+
+    cmdInput.focus();
+  </script>
+</body>
+</html>

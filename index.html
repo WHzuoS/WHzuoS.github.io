@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Sean Wei — Computer Science Student &amp; Software Developer</title>
+  <meta name="description" content="Sean Wei studies Computer Science (Honours) at Carleton University and builds real-time data monitoring tools and production websites.">
+  <link rel="canonical" href="https://whzuos.github.io/">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sean Wei — Computer Science Student &amp; Software Developer">
+  <meta property="og:description" content="Computer Science (Honours) student at Carleton University building data monitoring tools and production websites.">
+  <meta property="og:url" content="https://whzuos.github.io/">
+  <meta property="og:image" content="https://whzuos.github.io/assets/og-card.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sean Wei — Computer Science Student &amp; Software Developer">
+  <meta name="twitter:description" content="Computer Science (Honours) student at Carleton University building data monitoring tools and production websites.">
+  <meta name="twitter:image" content="https://whzuos.github.io/assets/og-card.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('sw-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Sean Wei",
+    "url": "https://whzuos.github.io/",
+    "image": "https://whzuos.github.io/assets/sean-portrait-1000.jpg",
+    "email": "mailto:swei77506@gmail.com",
+    "jobTitle": "Computer Science Student & Software Developer",
+    "alumniOf": {
+      "@type": "CollegeOrUniversity",
+      "name": "Carleton University"
+    },
+    "sameAs": [
+      "https://github.com/WHzuoS"
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Sean Wei home">
+        <span class="brand-mark" aria-hidden="true">SW</span>
+        <span class="brand-name">Sean Wei</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#experience">Experience</a>
+        <a href="#websites">Client Sites</a>
+        <a href="#arcade">Arcade</a>
+        <a href="#skills">Skills</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="icon-link" href="https://github.com/WHzuoS" target="_blank" rel="noopener" aria-label="Sean Wei on GitHub">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.21.08 1.85 1.24 1.85 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.01 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme" title="Switch color theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5"/>
+            <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="shell">
+    <section id="top" class="hero" aria-labelledby="hero-heading">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Carleton University · B.C.S. Honours · Ottawa &amp; Toronto</span>
+        </p>
+        <h1 id="hero-heading">Sean Wei</h1>
+        <p class="hero-lead">
+          I study computer science in the Honours program at Carleton University in Ottawa. I build data monitoring tools and production websites. I focus on catching bad data early, whether a sensor reading lags behind a robot or a property listing has a missing field.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="mailto:swei77506@gmail.com">swei77506@gmail.com</a>
+          <button type="button" class="btn btn-ghost" id="copy-email-btn" data-email="swei77506@gmail.com">Copy email</button>
+          <a class="btn btn-ghost" href="https://github.com/WHzuoS" target="_blank" rel="noopener">github.com/WHzuoS ↗</a>
+        </div>
+
+        <dl class="hero-facts">
+          <div>
+            <dt>Degree</dt>
+            <dd>Bachelor of Computer Science (Honours), Sept 2024 – Present</dd>
+          </div>
+          <div>
+            <dt>Primary Focus</dt>
+            <dd>Data quality, real-time telemetry monitoring, full-stack web</dd>
+          </div>
+        </dl>
+      </div>
+
+      <figure class="hero-portrait">
+        <div class="portrait-frame">
+          <img
+            src="assets/sean-portrait-600.jpg"
+            srcset="assets/sean-portrait-600.jpg 600w, assets/sean-portrait-1000.jpg 1000w"
+            sizes="(max-width: 760px) 280px, 310px"
+            width="600"
+            height="750"
+            fetchpriority="high"
+            alt="Sean Wei sitting on a park bench under autumn leaves">
+        </div>
+      </figure>
+    </section>
+
+    <section id="experience" class="section" aria-labelledby="experience-heading">
+      <div class="section-header">
+        <span class="section-index">01</span>
+        <h2 id="experience-heading">Experience</h2>
+      </div>
+
+      <article class="entry-card">
+        <div class="entry-meta">
+          <div>
+            <h3 class="entry-title">PMT</h3>
+            <p class="entry-role">Robotics Software Intern</p>
+          </div>
+          <span class="entry-date">May 2026 – Aug 2026</span>
+        </div>
+
+        <p class="entry-prose">
+          I built a C++ monitoring tool at PMT to display positions and fault codes from seven motor drivers in real time. I buffered incoming bytes on a background thread and checked each frame's length and device ID before decoding signed 32-bit positions. However, a stale sensor reading can still pass a format check. Therefore, I compared message logs with the robot's movement to trace delayed readings and documented how to repeat the tests. Finally, I tested motion commands in simulation and on hardware, adding controls to stop motion and recover from errors.
+        </p>
+
+        <ul class="tag-row" aria-label="Technologies used at PMT">
+          <li>C++</li>
+          <li>Serial &amp; CAN Communication</li>
+          <li>Multithreaded Buffering</li>
+          <li>Frame Validation</li>
+          <li>Hardware &amp; Simulation Testing</li>
+        </ul>
+      </article>
+    </section>
+
+    <section id="websites" class="section" aria-labelledby="websites-heading">
+      <div class="section-header">
+        <span class="section-index">02</span>
+        <h2 id="websites-heading">Client Websites</h2>
+      </div>
+
+      <div class="entries-stack">
+        <article class="entry-card">
+          <div class="entry-meta">
+            <div>
+              <h3 class="entry-title">
+                <a href="https://taihomerealty.com/" target="_blank" rel="noopener">TaiHome Realty ↗</a>
+              </h3>
+              <p class="entry-role">Web Developer (Paid Contract) · taihomerealty.com</p>
+            </div>
+            <span class="entry-date">2026 – Present</span>
+          </div>
+
+          <p class="entry-prose">
+            I built and maintain the production website for TaiHome Realty, a real estate brokerage in the Greater Toronto Area. I negotiated the project fee with the brokerage and revised the site based on client feedback. I wrote JavaScript checks to catch duplicate IDs, missing fields, and invalid prices in property records. I also used SQL to filter buyer inquiries by status and update follow-up notes in a Cloudflare D1 database (Cloudflare's serverless SQL database). Finally, I set up Google Search Console for search reports and added structured FAQs for answer engine optimization (formatting page data so search engines and AI tools can cite direct answers).
+          </p>
+
+          <div class="entry-footer">
+            <ul class="tag-row" aria-label="Technologies used for TaiHome Realty">
+              <li>JavaScript</li>
+              <li>SQL</li>
+              <li>Cloudflare Workers</li>
+              <li>Cloudflare D1</li>
+              <li>Input Validation</li>
+              <li>SEO &amp; AEO</li>
+            </ul>
+            <a class="text-link" href="https://taihomerealty.com/" target="_blank" rel="noopener">Visit live site ↗</a>
+          </div>
+        </article>
+
+        <article class="entry-card">
+          <div class="entry-meta">
+            <div>
+              <h3 class="entry-title">
+                <a href="https://tinghodevelopment.ca/" target="_blank" rel="noopener">Ting-Ho Development ↗</a>
+              </h3>
+              <p class="entry-role">Web Developer (Paid Contract) · tinghodevelopment.ca</p>
+            </div>
+            <span class="entry-date">2026 – Present</span>
+          </div>
+
+          <p class="entry-prose">
+            I built the portfolio website for Ting-Ho Development, a renovation company in the Greater Toronto Area. I negotiated the project fee and revised the portfolio design after reviewing drafts with the client. I then built a JavaScript player for 12 renovation videos. The player stops the previous video and loads the next video as visitors scroll. In addition, the player checks playback times and corrects drift after buffering or seeking to keep audio and video in sync.
+          </p>
+
+          <div class="entry-footer">
+            <ul class="tag-row" aria-label="Technologies used for Ting-Ho Development">
+              <li>JavaScript</li>
+              <li>HTML5 Media Sync</li>
+              <li>Cloudflare Workers</li>
+              <li>Bilingual UI</li>
+            </ul>
+            <a class="text-link" href="https://tinghodevelopment.ca/" target="_blank" rel="noopener">Visit live site ↗</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="arcade" class="section" aria-labelledby="arcade-heading">
+      <div class="section-header">
+        <span class="section-index">03</span>
+        <div>
+          <h2 id="arcade-heading">Early Games Archive</h2>
+          <p class="section-intro">
+            I started programming in high school by building small games in Python and C++. I adapted my early games below so anyone can play them directly in a browser. Each card opens a playable web version alongside the original GitHub repository.
+          </p>
+        </div>
+      </div>
+
+      <div class="arcade-grid">
+        <article class="game-card">
+          <div class="game-preview preview-prairie" aria-hidden="true">
+            <div class="preview-hud">
+              <span>WAVE 01</span>
+              <span>30 TARGETS</span>
+            </div>
+            <div class="prairie-arena">
+              <span class="pk-mob pk-mob-1"></span>
+              <span class="pk-mob pk-mob-2"></span>
+              <span class="pk-hero"></span>
+              <span class="pk-shot"></span>
+              <span class="pk-mob pk-mob-3"></span>
+            </div>
+          </div>
+          <div class="game-body">
+            <div class="game-meta">
+              <span class="mono-badge">Dec 2022</span>
+              <span class="mono-badge">Python · Pygame</span>
+            </div>
+            <h3 class="game-title">Journey of the Prairie King</h3>
+            <p class="game-desc">
+              Prairie King adapts Stardew Valley's arcade wave shooter into a top-down survival game. Players move with WASD and fire with the arrow keys while fending off thirty chasing monsters.
+            </p>
+            <div class="game-actions">
+              <button
+                type="button"
+                class="btn btn-primary game-launch-btn"
+                data-game-slug="prairie-king"
+                data-game-title="Journey of the Prairie King (2022)"
+                data-game-controls="Space: Start · WASD: Move &amp; Face · Arrow Keys: Shoot in Facing Direction · Enter: Retry"
+                data-game-repo="https://github.com/WHzuoS/Pygame-Prairie-King">
+                Play in Browser
+              </button>
+              <a class="btn btn-ghost" href="https://github.com/WHzuoS/Pygame-Prairie-King" target="_blank" rel="noopener">Source ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-preview preview-pysnake" aria-hidden="true">
+            <div class="pysnake-board">
+              <span class="ps-seg ps-1"></span>
+              <span class="ps-seg ps-2"></span>
+              <span class="ps-seg ps-3"></span>
+              <span class="ps-seg ps-4"></span>
+              <span class="ps-apple"></span>
+              <span class="ps-score">12</span>
+            </div>
+          </div>
+          <div class="game-body">
+            <div class="game-meta">
+              <span class="mono-badge">Jan 2023</span>
+              <span class="mono-badge">Python · Pygame</span>
+            </div>
+            <h3 class="game-title">Pygame Snake</h3>
+            <p class="game-desc">
+              Pygame Snake recreates the classic grid arcade game on a twenty-by-twenty lime board. Players steer a growing snake with WASD to collect apples without hitting a wall or the snake's tail.
+            </p>
+            <div class="game-actions">
+              <button
+                type="button"
+                class="btn btn-primary game-launch-btn"
+                data-game-slug="pygame-snake"
+                data-game-title="Pygame Snake (2023)"
+                data-game-controls="WASD or Arrow Keys: Steer Snake · Space or R: Play Again"
+                data-game-repo="https://github.com/WHzuoS/Pygame-Snake">
+                Play in Browser
+              </button>
+              <a class="btn btn-ghost" href="https://github.com/WHzuoS/Pygame-Snake" target="_blank" rel="noopener">Source ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-preview preview-typing" aria-hidden="true">
+            <div class="term-chrome">
+              <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
+              <span class="term-caption">typing-speed.cpp</span>
+            </div>
+            <div class="term-screen">
+              <div class="term-dim">*** TYPING SPEED GAME IN C++ ***</div>
+              <div class="term-line"><strong class="term-ok">time first people </strong><span class="term-err">w</span><span class="term-rest">ay look make</span></div>
+              <div class="term-stat">Words/minute : 84</div>
+            </div>
+          </div>
+          <div class="game-body">
+            <div class="game-meta">
+              <span class="mono-badge">Jun 2023</span>
+              <span class="mono-badge">C++ · conio.h</span>
+            </div>
+            <h3 class="game-title">Typing Speed Game</h3>
+            <p class="game-desc">
+              Typing Speed Game measures words per minute inside an unbuffered C++ terminal interface. Typists race through randomized ten-word lines with instant red error highlights and backspace correction.
+            </p>
+            <div class="game-actions">
+              <button
+                type="button"
+                class="btn btn-primary game-launch-btn"
+                data-game-slug="typing-speed"
+                data-game-title="C++ Typing Speed Game (2023)"
+                data-game-controls="Type Characters Directly · Backspace: Fix Typo · Tab: Restart · Enter: Finish &amp; Show WPM"
+                data-game-repo="https://github.com/WHzuoS/Typing-Speed-Game">
+                Play in Browser
+              </button>
+              <a class="btn btn-ghost" href="https://github.com/WHzuoS/Typing-Speed-Game" target="_blank" rel="noopener">Source ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-preview preview-csnake" aria-hidden="true">
+            <div class="term-chrome">
+              <span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span>
+              <span class="term-caption">c-fruit-snake.cpp</span>
+            </div>
+            <div class="term-screen term-ascii">
+              <div>##################</div>
+              <div>#  ● ● ●    ○    #</div>
+              <div>#                #</div>
+              <div class="term-stat">Score: 40  Level: 5</div>
+            </div>
+          </div>
+          <div class="game-body">
+            <div class="game-meta">
+              <span class="mono-badge">Jan 2024</span>
+              <span class="mono-badge">C++ · OOP</span>
+            </div>
+            <h3 class="game-title">C++ Fruit Snake</h3>
+            <p class="game-desc">
+              C++ Fruit Snake implements an object-oriented terminal snake game using inheritance and polymorphism. Players guide an ASCII snake across a bordered console grid as the score and level climb with every fruit.
+            </p>
+            <div class="game-actions">
+              <button
+                type="button"
+                class="btn btn-primary game-launch-btn"
+                data-game-slug="c-fruit-snake"
+                data-game-title="C++ Fruit Snake (2024)"
+                data-game-controls="Type 'play' or Press Enter: Start · WASD: Move Snake · X: End Run"
+                data-game-repo="https://github.com/WHzuoS/C-Fruit-Snake">
+                Play in Browser
+              </button>
+              <a class="btn btn-ghost" href="https://github.com/WHzuoS/C-Fruit-Snake" target="_blank" rel="noopener">Source ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills" class="section" aria-labelledby="skills-heading">
+      <div class="section-header">
+        <span class="section-index">04</span>
+        <h2 id="skills-heading">Technical Skills</h2>
+      </div>
+
+      <dl class="skills-grid">
+        <div class="skill-box">
+          <dt>Languages</dt>
+          <dd>Python, SQL, JavaScript, C++, Swift</dd>
+        </div>
+        <div class="skill-box">
+          <dt>Data &amp; Integration</dt>
+          <dd>Cloudflare D1, JSON, REST APIs, input validation, serial &amp; CAN communication</dd>
+        </div>
+        <div class="skill-box">
+          <dt>Tools</dt>
+          <dd>Git, GitHub, Cloudflare Workers, Wrangler, Xcode</dd>
+        </div>
+        <div class="skill-box">
+          <dt>Quality</dt>
+          <dd>Automated regression tests, hardware testing, simulation, log analysis, test documentation</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p class="footer-copy">Sean Wei · Carleton University Computer Science</p>
+      <div class="footer-links">
+        <a href="mailto:swei77506@gmail.com">swei77506@gmail.com</a>
+        <span aria-hidden="true">·</span>
+        <a href="https://github.com/WHzuoS" target="_blank" rel="noopener">github.com/WHzuoS</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="game-stage" class="game-dialog" closedby="any" aria-labelledby="stage-title">
+    <div class="dialog-shell">
+      <div class="dialog-topbar">
+        <div>
+          <h1 id="stage-title" class="dialog-title">Game</h1>
+          <p id="stage-controls" class="dialog-controls"></p>
+        </div>
+        <div class="dialog-actions">
+          <a id="stage-repo-link" class="btn btn-ghost btn-sm" href="https://github.com/WHzuoS" target="_blank" rel="noopener">Source ↗</a>
+          <a id="stage-tab-link" class="btn btn-ghost btn-sm" href="games/prairie-king/" target="_blank" rel="noopener">Full tab ↗</a>
+          <form method="dialog">
+            <button type="submit" class="btn btn-ghost btn-sm" aria-label="Close game dialog">Close ✕</button>
+          </form>
+        </div>
+      </div>
+      <div class="dialog-viewport">
+        <iframe
+          id="stage-frame"
+          title="Playable game viewport"
+          src="about:blank"
+          allow="autoplay"></iframe>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

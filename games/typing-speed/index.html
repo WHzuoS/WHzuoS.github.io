@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Typing Speed Game in C++ (2023) — Sean Wei</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d11;
+      --term-bg: #11141a;
+      --chrome: #181c24;
+      --border: #272d3a;
+      --text: #d7dce6;
+      --muted: #7c8596;
+      --ok: #ffffff;
+      --err: #f87171;
+      --accent: #34d399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .terminal {
+      width: min(780px, 100%);
+      min-height: min(500px, calc(100dvh - 2rem));
+      max-height: calc(100dvh - 2rem);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--term-bg);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+    .term-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.65rem 1rem;
+      background: var(--chrome);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .term-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #353c4b;
+    }
+    .term-actions {
+      display: flex;
+      gap: 0.45rem;
+    }
+    .term-btn {
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--term-bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.73rem;
+      cursor: pointer;
+    }
+    .term-btn:hover {
+      border-color: var(--text);
+    }
+    .term-body {
+      flex: 1;
+      padding: 1.2rem 1.35rem;
+      overflow-y: auto;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      cursor: text;
+      outline: none;
+    }
+    .banner {
+      color: var(--muted);
+      white-space: pre-wrap;
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .history-block {
+      margin-bottom: 0.95rem;
+    }
+    .prompt-line {
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .typed-line {
+      min-height: 1.6em;
+      word-break: break-word;
+    }
+    .ch-ok {
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .ch-err {
+      color: var(--err);
+      background: rgba(248, 113, 113, 0.14);
+      border-radius: 2px;
+    }
+    .ch-pending {
+      color: #677082;
+    }
+    .ch-cursor {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      border-bottom: 2px solid var(--accent);
+    }
+    .stats-box {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(52, 211, 153, 0.06);
+      color: var(--accent);
+      white-space: pre;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+    .mobile-input {
+      position: fixed;
+      opacity: 0;
+      pointer-events: none;
+      left: -9999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal" id="terminal-box">
+    <div class="term-bar">
+      <div class="term-dots">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span style="margin-left:0.35rem;">./typing-speed-game — C++ (2023)</span>
+      </div>
+      <div class="term-actions">
+        <button type="button" class="term-btn" id="tab-btn">Restart (Tab)</button>
+        <button type="button" class="term-btn" id="enter-btn">Finish &amp; Stats (Enter)</button>
+      </div>
+    </div>
+
+    <div class="term-body" id="term-body" tabindex="0" role="application" aria-label="Typing Speed Game terminal. Type the displayed words.">
+      <div class="banner" id="banner"></div>
+      <div id="history"></div>
+      <div id="active-round">
+        <div class="prompt-line" id="target-view"></div>
+      </div>
+      <div id="stats-output" class="stats-box" hidden></div>
+    </div>
+  </div>
+
+  <input id="mobile-kbd" class="mobile-input" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-hidden="true">
+
+  <script>
+    // Faithful browser port of Sean Wei's Typing-Speed-Game/main.cpp (2023-06-02)
+    // Exact 100 words from Random Words.txt
+    const WORDS = [
+      "a","about","all","also","and","as","at","be","because","but",
+      "by","can","come","could","day","do","even","find","first","for",
+      "from","get","give","go","have","he","her","here","him","his",
+      "how","I","if","in","into","it","its","just","know","like",
+      "look","make","man","many","me","more","my","new","no","not",
+      "now","of","on","one","only","or","other","our","out","people",
+      "say","see","she","so","some","take","tell","than","that","the",
+      "their","them","then","there","these","they","thing","think","this","those",
+      "time","to","two","up","use","very","want","way","we","well",
+      "what","when","which","who","will","with","would","year","you","your"
+    ];
+
+    const BANNER_TEXT =
+`**********************************************************************
+
+                       TYPING SPEED GAME IN C++
+
+**********************************************************************
+Press TAB to restart
+Press ENTER to end`;
+
+    const bannerEl = document.getElementById('banner');
+    const historyEl = document.getElementById('history');
+    const targetViewEl = document.getElementById('target-view');
+    const activeRoundEl = document.getElementById('active-round');
+    const statsEl = document.getElementById('stats-output');
+    const termBody = document.getElementById('term-body');
+    const mobileKbd = document.getElementById('mobile-kbd');
+    const tabBtn = document.getElementById('tab-btn');
+    const enterBtn = document.getElementById('enter-btn');
+
+    bannerEl.textContent = BANNER_TEXT;
+
+    let currentSentence = '';
+    let typedChars = [];
+    let timerStarted = false;
+    let timeStartMs = 0;
+    let wordCounter = 0;
+    let wpmAggregate = 0;
+    let ended = false;
+
+    function generateSentence() {
+      const picked = [];
+      for (let i = 0; i < 10; i++) {
+        picked.push(WORDS[Math.floor(Math.random() * WORDS.length)]);
+      }
+      return picked.join(' ');
+    }
+
+    function renderActiveLine() {
+      targetViewEl.textContent = '';
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < currentSentence.length; i++) {
+        const span = document.createElement('span');
+        const expected = currentSentence[i];
+        if (i < typedChars.length) {
+          const actual = typedChars[i];
+          if (actual === expected) {
+            span.className = 'ch-ok';
+            span.textContent = expected;
+          } else {
+            span.className = 'ch-err';
+            span.textContent = actual === ' ' ? '·' : actual;
+          }
+        } else if (i === typedChars.length && !ended) {
+          span.className = 'ch-cursor';
+          span.textContent = expected;
+        } else {
+          span.className = 'ch-pending';
+          span.textContent = expected;
+        }
+        frag.appendChild(span);
+      }
+      targetViewEl.appendChild(frag);
+    }
+
+    function archiveCurrentLine() {
+      const block = document.createElement('div');
+      block.className = 'history-block';
+      block.appendChild(targetViewEl.cloneNode(true));
+      historyEl.appendChild(block);
+    }
+
+    function nextSentence() {
+      currentSentence = generateSentence();
+      typedChars = [];
+      renderActiveLine();
+      termBody.scrollTop = termBody.scrollHeight;
+    }
+
+    function restartGame() {
+      timerStarted = false;
+      timeStartMs = 0;
+      wordCounter = 0;
+      wpmAggregate = 0;
+      ended = false;
+      historyEl.textContent = '';
+      statsEl.hidden = true;
+      activeRoundEl.hidden = false;
+      nextSentence();
+      termBody.focus();
+    }
+
+    function finishGame() {
+      if (ended) return;
+      ended = true;
+      wpmAggregate += typedChars.length;
+      const elapsedSec = timerStarted ? Math.max(0.1, (performance.now() - timeStartMs) / 1000) : 0;
+      const wpm = elapsedSec > 0 ? Math.round(wordCounter / (elapsedSec / 60)) : 0;
+
+      renderActiveLine();
+      statsEl.hidden = false;
+      statsEl.textContent =
+`TYPING STATS
+
+Total words   : ${wordCounter}
+Total letters : ${wpmAggregate}
+Total time    : ${Math.floor(elapsedSec)}s
+Words/minute  : ${wpm}
+
+[Press TAB to start a new session]`;
+      termBody.scrollTop = termBody.scrollHeight;
+    }
+
+    function handleCharacter(ch) {
+      if (ended) return;
+      if (!timerStarted) {
+        timerStarted = true;
+        timeStartMs = performance.now();
+      }
+
+      const idx = typedChars.length;
+      const expected = currentSentence[idx];
+      typedChars.push(ch);
+
+      if (ch === expected && (ch === ' ' || idx === currentSentence.length - 1)) {
+        wordCounter += 1;
+      }
+
+      renderActiveLine();
+
+      if (typedChars.length >= currentSentence.length) {
+        wpmAggregate += typedChars.length;
+        archiveCurrentLine();
+        nextSentence();
+      }
+    }
+
+    function handleBackspace() {
+      if (ended || typedChars.length === 0) return;
+      const removedIdx = typedChars.length - 1;
+      const removedChar = typedChars.pop();
+      if (removedChar === currentSentence[removedIdx] && removedChar === ' ') {
+        wordCounter = Math.max(0, wordCounter - 1);
+      }
+      renderActiveLine();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        restartGame();
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (ended) {
+          restartGame();
+        } else {
+          finishGame();
+        }
+        return;
+      }
+
+      if (e.key === 'Backspace') {
+        e.preventDefault();
+        handleBackspace();
+        return;
+      }
+
+      if (e.key.length === 1) {
+        e.preventDefault();
+        handleCharacter(e.key);
+      }
+    });
+
+    tabBtn.addEventListener('click', restartGame);
+    enterBtn.addEventListener('click', () => {
+      if (ended) restartGame();
+      else finishGame();
+    });
+
+    termBody.addEventListener('click', () => {
+      if (window.matchMedia('(pointer: coarse)').matches) {
+        mobileKbd.focus();
+      } else {
+        termBody.focus();
+      }
+    });
+
+    mobileKbd.addEventListener('input', () => {
+      const val = mobileKbd.value;
+      if (val) {
+        for (const ch of val) handleCharacter(ch);
+        mobileKbd.value = '';
+      }
+    });
+
+    restartGame();
+  </script>
+</body>
+</html>

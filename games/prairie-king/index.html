@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Journey of the Prairie King (2022) — Sean Wei</title>
+  <style>
+    @font-face {
+      font-family: "PacificoGame";
+      src: url("assets/Pacifico.ttf") format("truetype");
+      font-display: swap;
+    }
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d11;
+      --panel: #151922;
+      --border: #282f3d;
+      --text: #eef0f5;
+      --muted: #98a1b3;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      padding: 0.75rem;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      user-select: none;
+    }
+    .hud {
+      width: min(640px, 100%);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .hud strong { color: var(--text); }
+    .hud-actions {
+      display: flex;
+      gap: 0.45rem;
+    }
+    .hud-btn {
+      padding: 0.28rem 0.62rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.73rem;
+      cursor: pointer;
+    }
+    .hud-btn:hover { border-color: var(--text); }
+    .canvas-wrap {
+      width: min(640px, calc(100vw - 1.5rem));
+      aspect-ratio: 4 / 3;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000000;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+    .hint {
+      width: min(640px, 100%);
+      text-align: center;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+    .touch-row {
+      display: none;
+      width: min(640px, 100%);
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .pad {
+      display: grid;
+      grid-template-columns: repeat(3, 42px);
+      grid-template-rows: repeat(2, 38px);
+      gap: 5px;
+    }
+    .pad button {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    @media (pointer: coarse) {
+      .touch-row { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <span><strong>Prairie King</strong> · <span id="state-label">Press Space or Click to Start</span></span>
+    <div class="hud-actions">
+      <button type="button" class="hud-btn" id="mute-btn">Sound: On</button>
+      <button type="button" class="hud-btn" id="reset-btn">Reset</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="screen" width="640" height="480" aria-label="Journey of the Prairie King game canvas"></canvas>
+  </div>
+
+  <div class="hint">Face direction with WASD · Shoot with matching Arrow key (↑ ↓ ← →) · Defeat 30 monsters</div>
+
+  <div class="touch-row" aria-label="Touch controls">
+    <div class="pad">
+      <span></span><button type="button" data-move="w">W</button><span></span>
+      <button type="button" data-move="a">A</button><button type="button" data-move="s">S</button><button type="button" data-move="d">D</button>
+    </div>
+    <div class="pad">
+      <span></span><button type="button" data-fire="ArrowUp">↑</button><span></span>
+      <button type="button" data-fire="ArrowLeft">←</button><button type="button" data-fire="ArrowDown">↓</button><button type="button" data-fire="ArrowRight">→</button>
+    </div>
+  </div>
+
+  <script>
+    // Faithful browser port of Sean Wei's Pygame-Prairie-King/ICS2OSumm-Sean.py (Dec 2022)
+    const WIDTH = 640;
+    const HEIGHT = 480;
+    const TICK_MS = 1000 / 80; // 80 FPS fixed simulation step
+    const WIN_KILL_COUNT = 30;
+
+    const canvas = document.getElementById('screen');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const stateLabel = document.getElementById('state-label');
+    const muteBtn = document.getElementById('mute-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    const IMAGE_SOURCES = {
+      startBg: 'assets/start-screen.png',
+      gameBg: 'assets/background.png',
+      gameover1Bg: 'assets/game-over-1.png',
+      gameover2Bg: 'assets/game-over-2.png',
+      tutorialBg: 'assets/tutorial.png',
+      winBg: 'assets/win-screen.png',
+      up: 'assets/facing-up.png',
+      down: 'assets/facing-down.png',
+      left: 'assets/facing-left.png',
+      right: 'assets/facing-right.png',
+      entity: 'assets/entity.png',
+      bullet: 'assets/bullet.png',
+    };
+
+    const images = {};
+    let loadedCount = 0;
+    const totalImages = Object.keys(IMAGE_SOURCES).length;
+
+    for (const [key, src] of Object.entries(IMAGE_SOURCES)) {
+      const img = new Image();
+      img.onload = () => { loadedCount += 1; };
+      img.src = src;
+      images[key] = img;
+    }
+
+    const tracks = {
+      outlaw: new Audio('assets/outlaw.mp3'),
+      boss: new Audio('assets/final-boss.mp3'),
+      ending: new Audio('assets/ending.mp3'),
+    };
+    for (const t of Object.values(tracks)) {
+      t.loop = true;
+      t.volume = 0.3;
+      t.preload = 'auto';
+    }
+    const gunfireProto = new Audio('assets/gunfire.wav');
+    gunfireProto.volume = 0.3;
+    gunfireProto.preload = 'auto';
+
+    let muted = false;
+    let currentTrackKey = 'outlaw';
+
+    function playTrack(key) {
+      currentTrackKey = key;
+      for (const [k, audio] of Object.entries(tracks)) {
+        if (k !== key) {
+          audio.pause();
+          audio.currentTime = 0;
+        }
+      }
+      if (!muted) {
+        tracks[key].play().catch(() => {});
+      }
+    }
+
+    function playGunfire() {
+      if (muted) return;
+      try {
+        const sfx = gunfireProto.cloneNode();
+        sfx.volume = 0.3;
+        sfx.play().catch(() => {});
+      } catch (_) {}
+    }
+
+    muteBtn.addEventListener('click', () => {
+      muted = !muted;
+      muteBtn.textContent = muted ? 'Sound: Muted' : 'Sound: On';
+      if (muted) {
+        for (const audio of Object.values(tracks)) audio.pause();
+      } else {
+        tracks[currentTrackKey]?.play().catch(() => {});
+      }
+    });
+
+    // bgId: 0 = start, 1 = main, 2 = gameover 1 (retry), 3 = gameover 2 (quit), 4 = tutorial, 5 = win
+    let bgId = 0;
+    let killCount = 0;
+    let gameTurn = 0;
+    let heldKeys = new Set();
+
+    let player = { x: 320, y: 240, facing: 0 }; // 0=up, 1=down, 2=left, 3=right
+    let bullets = [];
+    let entities = [];
+
+    function resetArena() {
+      player = { x: 320, y: 240, facing: 0 };
+      bullets = [];
+      entities = [];
+      gameTurn = 0;
+    }
+
+    function updateStatusLabel() {
+      if (bgId === 0) stateLabel.textContent = 'Press Space or Click to Start';
+      else if (bgId === 4) stateLabel.textContent = 'Tutorial — Press Any Key or Click';
+      else if (bgId === 1) stateLabel.textContent = `Wave Active · ${killCount}/${WIN_KILL_COUNT}`;
+      else if (bgId === 2) stateLabel.textContent = 'Game Over — Press Enter to Retry (↓ for Title)';
+      else if (bgId === 3) stateLabel.textContent = 'Game Over — Press Enter for Title (↑ to Retry)';
+      else if (bgId === 5) stateLabel.textContent = 'Victory! Press Any Key or Click';
+    }
+
+    function getPlayerSprite() {
+      if (player.facing === 1) return images.down;
+      if (player.facing === 2) return images.left;
+      if (player.facing === 3) return images.right;
+      return images.up;
+    }
+
+    function spawnEntity() {
+      const choice = Math.floor(Math.random() * 4);
+      let x = 23, y = 240;
+      if (choice === 1) { x = 617; y = 240; }
+      else if (choice === 2) { x = 320; y = 23; }
+      else if (choice === 3) { x = 320; y = 457; }
+      entities.push({ x, y, speed: 1 });
+    }
+
+    function tryShoot(dirIndex) {
+      if (bgId !== 1) return;
+      if (player.facing !== dirIndex) return;
+      let dx = 0, dy = 0;
+      if (dirIndex === 0) dy = -1;
+      else if (dirIndex === 1) dy = 1;
+      else if (dirIndex === 2) dx = -1;
+      else if (dirIndex === 3) dx = 1;
+      bullets.push({ x: player.x, y: player.y, dx, dy, speed: 2.4 });
+      playGunfire();
+    }
+
+    function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+      return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+    }
+
+    function stepSimulation() {
+      if (bgId !== 1) return;
+
+      const pImg = getPlayerSprite();
+      const pw = pImg.naturalWidth || 16;
+      const ph = pImg.naturalHeight || 16;
+      const stepPx = 2.6;
+
+      if (heldKeys.has('w')) {
+        player.facing = 0;
+        player.y = Math.max(23, player.y - stepPx);
+      } else if (heldKeys.has('s')) {
+        player.facing = 1;
+        player.y = Math.min(HEIGHT - 23 - ph, player.y + stepPx);
+      } else if (heldKeys.has('a')) {
+        player.facing = 2;
+        player.x = Math.max(23, player.x - stepPx);
+      } else if (heldKeys.has('d')) {
+        player.facing = 3;
+        player.x = Math.min(WIDTH - 23 - pw, player.x + stepPx);
+      }
+
+      // Spawn check matching `if game_turn % random.randint(50, 100) == 1:`
+      const mod = 50 + Math.floor(Math.random() * 51);
+      if (gameTurn % mod === 1) {
+        spawnEntity();
+      }
+
+      const bw = images.bullet.naturalWidth || 6;
+      const bh = images.bullet.naturalHeight || 6;
+      const ew = images.entity.naturalWidth || 16;
+      const eh = images.entity.naturalHeight || 16;
+
+      // Update bullets
+      bullets = bullets.filter((b) => {
+        b.x += b.dx * b.speed;
+        b.y += b.dy * b.speed;
+        return b.x >= 20 && b.x + bw < WIDTH - 20 && b.y >= 20 && b.y + bh < HEIGHT - 20;
+      });
+
+      // Update entities (cardinal chase without diagonals)
+      for (const ent of entities) {
+        let dx = player.x > ent.x ? 1 : player.x < ent.x ? -1 : 0;
+        let dy = player.y > ent.y ? 1 : player.y < ent.y ? -1 : 0;
+        if (dx !== 0 && dy !== 0) {
+          if (Math.random() < 0.5) dx = 0;
+          else dy = 0;
+        }
+        ent.x += dx * ent.speed;
+        ent.y += dy * ent.speed;
+      }
+
+      // Bullet vs Entity collision
+      const survivingBullets = [];
+      for (const b of bullets) {
+        let hitIdx = -1;
+        for (let i = 0; i < entities.length; i++) {
+          const e = entities[i];
+          if (rectsOverlap(b.x, b.y, bw, bh, e.x, e.y, ew, eh)) {
+            hitIdx = i;
+            break;
+          }
+        }
+        if (hitIdx !== -1) {
+          entities.splice(hitIdx, 1);
+          killCount += 1;
+        } else {
+          survivingBullets.push(b);
+        }
+      }
+      bullets = survivingBullets;
+
+      // Player vs Entity collision
+      for (const e of entities) {
+        if (rectsOverlap(player.x, player.y, pw, ph, e.x, e.y, ew, eh)) {
+          bgId = 2;
+          killCount = 0;
+          updateStatusLabel();
+          return;
+        }
+      }
+
+      gameTurn += 1;
+
+      if (killCount >= WIN_KILL_COUNT) {
+        bgId = 5;
+        killCount = 0;
+        resetArena();
+        playTrack('ending');
+      }
+      updateStatusLabel();
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, WIDTH, HEIGHT);
+      if (loadedCount < totalImages) {
+        ctx.fillStyle = '#11141a';
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+        ctx.fillStyle = '#eef0f5';
+        ctx.font = '16px ui-monospace, monospace';
+        ctx.fillText('Loading Prairie King assets...', 200, 240);
+        return;
+      }
+
+      if (bgId === 0) {
+        ctx.drawImage(images.startBg, 0, 0, WIDTH, HEIGHT);
+      } else if (bgId === 4) {
+        ctx.drawImage(images.tutorialBg, 0, 0, WIDTH, HEIGHT);
+      } else if (bgId === 2) {
+        ctx.drawImage(images.gameover1Bg, 0, 0, WIDTH, HEIGHT);
+      } else if (bgId === 3) {
+        ctx.drawImage(images.gameover2Bg, 0, 0, WIDTH, HEIGHT);
+      } else if (bgId === 5) {
+        ctx.drawImage(images.winBg, 0, 0, WIDTH, HEIGHT);
+      } else if (bgId === 1) {
+        ctx.drawImage(images.gameBg, 0, 0, WIDTH, HEIGHT);
+        for (const b of bullets) {
+          ctx.drawImage(images.bullet, Math.round(b.x), Math.round(b.y));
+        }
+        ctx.drawImage(getPlayerSprite(), Math.round(player.x), Math.round(player.y));
+        for (const e of entities) {
+          ctx.drawImage(images.entity, Math.round(e.x), Math.round(e.y));
+        }
+        ctx.fillStyle = '#000000';
+        ctx.font = '20px "PacificoGame", cursive, sans-serif';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`${killCount}/${WIN_KILL_COUNT}`, 20, 20);
+      }
+    }
+
+    let lastTime = performance.now();
+    let accumulator = 0;
+
+    function frame(now) {
+      const delta = Math.min(100, now - lastTime);
+      lastTime = now;
+      accumulator += delta;
+      while (accumulator >= TICK_MS) {
+        stepSimulation();
+        accumulator -= TICK_MS;
+      }
+      render();
+      requestAnimationFrame(frame);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const lower = e.key.toLowerCase();
+      if (['w', 'a', 's', 'd'].includes(lower)) {
+        heldKeys.add(lower);
+      }
+
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+        e.preventDefault();
+      }
+
+      // Start background -> Space moves to Tutorial and plays Final Boss track
+      if (bgId === 0) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          bgId = 4;
+          playTrack('boss');
+          updateStatusLabel();
+        }
+        return;
+      }
+
+      // Tutorial -> any key enters main arena
+      if (bgId === 4) {
+        resetArena();
+        killCount = 0;
+        bgId = 1;
+        updateStatusLabel();
+        return;
+      }
+
+      // Win -> any key returns to title screen
+      if (bgId === 5) {
+        bgId = 0;
+        playTrack('outlaw');
+        updateStatusLabel();
+        return;
+      }
+
+      // Game over menu navigation
+      if (bgId === 2 || bgId === 3) {
+        if (e.key === 'ArrowUp' || lower === 'w') {
+          bgId = 2;
+        } else if (e.key === 'ArrowDown' || lower === 's') {
+          bgId = 3;
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          if (bgId === 2) {
+            resetArena();
+            killCount = 0;
+            bgId = 1;
+          } else {
+            resetArena();
+            killCount = 0;
+            bgId = 0;
+            playTrack('outlaw');
+          }
+        }
+        updateStatusLabel();
+        return;
+      }
+
+      // Main arena shooting
+      if (bgId === 1) {
+        if (e.key === 'ArrowUp') tryShoot(0);
+        else if (e.key === 'ArrowDown') tryShoot(1);
+        else if (e.key === 'ArrowLeft') tryShoot(2);
+        else if (e.key === 'ArrowRight') tryShoot(3);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      heldKeys.delete(e.key.toLowerCase());
+    });
+
+    canvas.addEventListener('click', () => {
+      if (bgId === 0) {
+        bgId = 4;
+        playTrack('boss');
+      } else if (bgId === 4) {
+        resetArena();
+        killCount = 0;
+        bgId = 1;
+      } else if (bgId === 2) {
+        resetArena();
+        killCount = 0;
+        bgId = 1;
+      } else if (bgId === 3 || bgId === 5) {
+        resetArena();
+        killCount = 0;
+        bgId = 0;
+        playTrack('outlaw');
+      }
+      updateStatusLabel();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      resetArena();
+      killCount = 0;
+      bgId = 0;
+      playTrack('outlaw');
+      updateStatusLabel();
+    });
+
+    for (const btn of document.querySelectorAll('[data-move]')) {
+      const k = btn.getAttribute('data-move');
+      btn.addEventListener('pointerdown', () => heldKeys.add(k));
+      btn.addEventListener('pointerup', () => heldKeys.delete(k));
+      btn.addEventListener('pointerleave', () => heldKeys.delete(k));
+    }
+
+    for (const btn of document.querySelectorAll('[data-fire]')) {
+      const key = btn.getAttribute('data-fire');
+      btn.addEventListener('click', () => {
+        if (key === 'ArrowUp') tryShoot(0);
+        if (key === 'ArrowDown') tryShoot(1);
+        if (key === 'ArrowLeft') tryShoot(2);
+        if (key === 'ArrowRight') tryShoot(3);
+      });
+    }
+
+    updateStatusLabel();
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
