@@ -112,6 +112,7 @@ assert.ok(!/trash|disturbing/i.test(cSnakeHtml), 'C-Fruit-Snake web port must us
 const seasonsJs = fs.readFileSync(path.join(ROOT, 'seasons.js'), 'utf8');
 assert.ok(seasonsJs.includes('America/Toronto'), 'seasons.js must bind to America/Toronto timezone');
 assert.ok(indexHtml.includes('id="season-canvas"'), 'Missing season-canvas element');
+assert.ok(indexHtml.includes('id="season-ground-canvas"'), 'Missing pinned bottom season-ground-canvas element');
 assert.ok(indexHtml.includes('id="season-toggle"'), 'Missing season-toggle pause/switch button');
 
 console.log(`PASS: Verified ${REQUIRED_FILES.length} files, privacy rules, Modern Web Guidance attributes, JSON-LD, and /plain-writing prose compliance.`);
