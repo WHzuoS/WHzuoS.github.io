@@ -1,5 +1,7 @@
 // Sean Wei — whzuos.github.io interactive behaviors
-// Uses native <dialog closedby="any"> with light-dismiss fallback, theme sync, and email copy.
+// Uses native <dialog closedby="any"> with light-dismiss fallback, theme sync, email copy, and Toronto 4-season ambience.
+
+import { initSeasonalAmbience } from './seasons.js';
 
 const root = document.documentElement;
 const themeToggle = document.getElementById('theme-toggle');
@@ -117,3 +119,8 @@ if (dialog) {
     });
   }
 }
+
+initSeasonalAmbience({
+  getTheme: getEffectiveTheme,
+  isModalOpen: () => Boolean(dialog && dialog.open),
+});
