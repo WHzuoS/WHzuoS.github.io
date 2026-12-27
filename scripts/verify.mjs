@@ -63,7 +63,7 @@ const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 assert.ok(!indexHtml.includes('913-5898'), 'Phone number must not appear in public HTML');
 assert.ok(!indexHtml.includes('647'), 'Phone area code must not appear in public HTML');
 assert.ok(!indexHtml.includes('101331692'), 'Student ID must not appear in public HTML');
-assert.ok(!/roblox/i.test(indexHtml), 'Roblox project must not appear yet');
+assert.ok(indexHtml.includes('https://github.com/WHzuoS/Escape-From-North-Korea-Roblox'), 'Missing Escape-From-North-Korea-Roblox repo link');
 assert.ok(!/co-op/i.test(indexHtml), 'Co-op wording must not appear on portfolio page');
 
 // Contact checks: email + GitHub present
